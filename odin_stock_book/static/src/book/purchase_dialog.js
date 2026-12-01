@@ -251,9 +251,11 @@ export class PurchaseDialog extends Component {
         if (!(parseAmount(line.qty, NaN) > 0)) {
             return "qty";
         }
-        // A sale may be free, a replacement say, when 0 is typed.
+        // A sale may be free, a replacement say, when 0 is typed; a line not
+        // in stock on a sale may be below 0, a rebate off the invoice.
         const cost = parseAmount(line.cost, NaN);
-        if (!(this.isSale ? cost >= 0 : cost > 0)) {
+        const rebate = this.isSale && !line.product.stock;
+        if (!(rebate ? Number.isFinite(cost) : this.isSale ? cost >= 0 : cost > 0)) {
             return "cost";
         }
         return line.taxId ? null : "tax";

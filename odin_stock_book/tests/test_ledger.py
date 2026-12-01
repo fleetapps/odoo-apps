@@ -259,6 +259,26 @@ class TestStockBookLedger(TestStockBookPurchase):
         self.assertFalse(line.invoice_id)
         self.assertGreater(line.stock_sale_id.order_id.partner_id.customer_rank, 0)
 
+    def test_a_rebate_comes_off_the_invoice_and_never_off_an_item(self):
+        """Rinz's Transport Rebate: a line not in stock below 0, on the same invoice."""
+        values = self._sale_values()
+        tax = values["lines"][0]["tax_id"]
+        rebate = self.env["product.product"].create({"name": "Rebate Test", "type": "service", "sale_ok": True})
+        values["lines"].append({"product_id": rebate.id, "qty": 1, "cost": -100.0, "tax_id": tax, "note": ""})
+        line = self.Line.browse(self.Book.book_sale_save(values)["ids"])
+        invoice = line.invoice_id
+        self.assertEqual((invoice.move_type, invoice.state), ("out_invoice", "posted"))
+        self.assertEqual(invoice.amount_untaxed, 900, "2 x 500 less the 100 rebate")
+        self.assertEqual(invoice.invoice_line_ids.filtered(lambda l: l.product_id == rebate).price_unit, -100)
+        too_much = self._sale_values(purchase_ref="INV-2")
+        too_much["lines"].append({"product_id": rebate.id, "qty": 1, "cost": -1000.0, "tax_id": tax})
+        with self.assertRaisesRegex(UserError, "rebate"):
+            self.Book.book_sale_save(too_much)
+        below = self._sale_values(purchase_ref="INV-3")
+        below["lines"][0]["cost"] = -500.0
+        with self.assertRaisesRegex(UserError, "below 0"):
+            self.Book.book_sale_save(below)
+
     def test_sale_number_is_not_used_twice(self):
         values = self._sale_values()
         self.Book.book_sale_save(values)

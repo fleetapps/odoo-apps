@@ -784,8 +784,12 @@ class StockBook(models.AbstractModel):
                                   "entered.", product.display_name))
             if (row.get("qty") or 0) <= 0:
                 raise UserError(_("%s: type the quantity.", product.display_name))
-            if row.get("cost") is None or row["cost"] < 0:
+            if row.get("cost") is None:
                 raise UserError(_("%s: type the price per unit, or 0 if it is free.", product.display_name))
+            # Below 0 only for what is not stock: a rebate or discount off the invoice.
+            if row["cost"] < 0 and product.is_storable:
+                raise UserError(_("%s: type the price per unit, or 0 if it is free. Only a line not kept in stock, a "
+                                  "rebate say, can be below 0.", product.display_name))
             if row.get("tax_id") not in allowed.ids:
                 raise UserError(_("%s: choose the VAT.", product.display_name))
             if not product.is_storable:
@@ -802,6 +806,12 @@ class StockBook(models.AbstractModel):
         if not vals_list:
             raise UserError(_("Add at least one item kept in stock. A sale with no stock in it is an invoice: enter "
                               "it in Accounting."))
+        if any(row["cost"] < 0 for row in rows):
+            # Odoo would make a credit note of an invoice that comes to nothing or less.
+            total = self.book_sale_totals(rows, partner.id)["total"]
+            if company.currency_id.compare_amounts(total, 0) <= 0:
+                raise UserError(_("The rebate is as much as the invoice or more: it would come to %(total)s. Nothing "
+                                  "was saved.", total=total))
         if not partner:
             partner = self._sale_new_customer(name, pin, values)
             # Found by name rather than picked: a PIN it already has is not new.
