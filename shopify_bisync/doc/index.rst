@@ -9,12 +9,10 @@ Each entity has an explicit sync direction, and any record edited on both
 sides between syncs is resolved by a conflict policy you choose — never
 silently.
 
-Live Demo
-=========
+Demo
+====
 
-A live instance is available for testing without installing anything:
-https://sandbox.odin.ist/odoo/shopify-sync — log in with username ``admin``
-and password ``admin``.
+Book a live demo at https://www.odin.ist/#contact.
 
 Installation
 ============
