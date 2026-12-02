@@ -29,6 +29,14 @@ class PurchaseOrder(models.Model):
                 return report.report_action(self)
         return action
 
+    def action_print_purchase_order(self):
+        """A confirmed order's Print button (Odoo's opens its own purchase
+        order report directly) prints the company's purchase order."""
+        report = self.env.ref("purchase.action_report_purchase_order")
+        if self.env.company.doc_replace_standard:
+            report = self.env.ref("odin_documents.action_report_purchase_order", raise_if_not_found=False) or report
+        return report.report_action(self)
+
     def _doc_vat_label(self, line):
         return ", ".join(line.tax_ids.mapped("name")) or "0%"
 

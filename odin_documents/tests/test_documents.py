@@ -537,6 +537,16 @@ class TestDocuments(AccountTestInvoicingCommon):
                          "Print RFQ prints the company's RFQ, without asking to choose Odoo's layout first")
         self.assertIn("Request for Quotation", self.render("action_report_rfq", order))
         order.button_confirm()
+        standard = self.env.ref("purchase.action_report_purchase_order")
+        arch = order.get_views([(False, "form")])["views"]["form"]["arch"]
+        self.assertNotIn(f'name="{standard.id}"', arch, "no button opens Odoo's purchase order report directly")
+        self.assertIn('name="action_print_purchase_order"', arch)
+        self.assertEqual(order.action_print_purchase_order().get("report_name"), "odin_documents.report_purchase_order",
+                         "Print on a confirmed order prints the company's purchase order")
+        self.company.doc_replace_standard = False
+        self.assertNotEqual(order.action_print_purchase_order().get("report_name"),
+                            "odin_documents.report_purchase_order", "with the setting off, Odoo's own")
+        self.company.doc_replace_standard = True
         html = self.render("action_report_purchase_order", order)
         self.assertIn("Purchase Order", html)
         self.assertIn("binding contract", html)

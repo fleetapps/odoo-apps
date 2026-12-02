@@ -134,12 +134,18 @@
         </field>
     </record>
 
-    <!-- Print (the RFQ) is Odoo's own button; a confirmed order prints its PO -->
+    <!-- Print (the RFQ) is Odoo's own button; a confirmed order prints its PO.
+         Odoo's Print on a confirmed order opens its own purchase order report
+         directly, past the Print menu's filter: it prints the company's. -->
     <record id="purchase_order_form_documents" model="ir.ui.view">
         <field name="name">purchase.order.form.odin_documents</field>
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='%(purchase.action_report_purchase_order)d']" position="attributes">
+                <attribute name="name">action_print_purchase_order</attribute>
+                <attribute name="type">object</attribute>
+            </xpath>
             <xpath expr="//header" position="inside">
                 <button name="action_doc_print" type="object" string="Print PO" context="{'doc_code': 'purchase_order'}"
                         invisible="state not in ('purchase', 'done')"/>
