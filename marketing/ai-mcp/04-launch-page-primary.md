@@ -34,7 +34,7 @@ dashboard mock-up. The product, mid-use.]`
 Sub-label: *One-time. Odoo 19. Installs in a minute.*
 
 ### Secondary CTA
-**Try the live demo** → `sandbox.odin.ist`
+**Book a demo** → `www.odin.ist/#contact`
 
 ### Trust strip
 `[PROOF — REPLACE]`

@@ -111,6 +111,6 @@ than sequencing them.
 - `[PROOF — REPLACE]` blocks — every one
 - `[SCREENSHOT: …]` — the visual notes say what to show; the frameworks are
   unanimous that it must be the product in action, not an illustration
-- The live demo URL, if you want it public: currently
-  `sandbox.odin.ist/odoo/settings#mcp_governance_suite`
+- The demo link: there is no public sandbox any more (retired December 2026);
+  demos are booked at `www.odin.ist/#contact`
 - Your byline and one line of credibility for the founder's note
