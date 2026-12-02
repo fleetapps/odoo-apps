@@ -64,7 +64,8 @@ Each record has a button for its documents, so no one has to find them in a
 menu: **Print Delivery Note**, **Print Packing List** (export), **Print GRN**,
 **Print Return Note**, **Print Replacement Note** and **Print Transfer Form**
 on transfers; **Print Estimate** and **Print Pro Forma** on quotations;
-**Print PO** on confirmed purchase orders (Print is the RFQ); **Print
+**Print PO** on confirmed purchase orders (Print prints the RFQ, and once the
+order is confirmed the purchase order); **Print
 Requisition** on purchase requests; **Print Receipt** on paid invoices (Print
 is the invoice, commercial invoice or credit note); **Print Count Sheet** on
 the lines selected in Physical Inventory. The Stock Book prints them too: a
