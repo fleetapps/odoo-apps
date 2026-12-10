@@ -51,7 +51,8 @@ class TestDocuments(AccountTestInvoicingCommon):
         cls.product_a.write({
             "name": "Rich Pearl Handwash 500 Ml", "default_code": "FIN-PAK-095", "is_storable": True,
             "hs_code": "34013000", "country_of_origin": kenya.id, "doc_kebs_permit": "SM#56791",
-            "doc_pack_size": "0.5 L", "doc_net_weight": 0.5, "weight": 0.56, "doc_carton_qty": 12})
+            "doc_pack_size": "0.5 L", "doc_net_weight": 0.5, "weight": 0.56, "doc_carton_qty": 12,
+            "barcode": "2000000000008"})  # not a live one: the tests also run on a copy of the live database
         cls.warehouse = cls.env["stock.warehouse"].search([("company_id", "=", cls.company.id)], limit=1)
         cls.Report = cls.env["ir.actions.report"]
 
@@ -228,9 +229,11 @@ class TestDocuments(AccountTestInvoicingCommon):
         self.assertRegex(html, r"Invoice\s+5400\s*</h2>", "the tax invoice's number is the invoice's")
         self.assertIn(invoice.name, html, "Odoo's number as our reference")
         self.assertIn("background: #B1A58E", html, "the heading and total in the accent colour")
-        self.assertRegex(html, r'class="o_odoc_b_first">Description</th>\s*<th class="o_odoc_b_sku">SKU</th>',
-                         "the SKU in its own column, after the description")
-        self.assertRegex(html, r'class="o_odoc_b_sku">FIN-PAK-095</td>')
+        self.assertRegex(html, r'class="o_odoc_b_first">Description</th>\s*<th class="o_odoc_b_sku">Barcode</th>',
+                         "the barcode in its own column, after the description")
+        self.assertRegex(html, r'class="o_odoc_b_sku">2000000000008</td>',
+                         "the number the supermarket matches the line by")
+        self.assertNotIn(">SKU</th>", html, "no SKU (Internal Reference) column on the invoice")
         for text in ("SUB TOTAL", "982800", "110110", "3000184558", "Title to goods remains with",
                      f"Payment terms: {terms.name}"):
             self.assertIn(text, html)
@@ -461,7 +464,7 @@ class TestDocuments(AccountTestInvoicingCommon):
                      "We are authorised to accept goods on behalf of the buyer"):
             self.assertIn(text, html)
         self.assertNotIn("Delivered by", html, "only the buyer signs")
-        self.assertNotIn("o_odoc_b_sku", html, "the SKU column is the invoice's only")
+        self.assertNotIn("o_odoc_b_sku", html, "no SKU or barcode column on the delivery note")
         self.company.doc_invoice_style = "letterhead"
         self.assertNotIn("o_odoc_band", self.render("action_report_delivery_note", delivery))
 
