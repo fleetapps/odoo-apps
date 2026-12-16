@@ -17,6 +17,11 @@ REASONS = {
     "spoiled": ("out", "Spoiled", "Scrap", "SCR"),
     "sample": ("out", "Sample / gift", "Scrap (sample or gift)", "SMP"),
     "used": ("out", "Used in-house", "Scrap (used in-house)", "USE"),
+    # Goods given to replace damaged or faulty ones: a write-off, no customer.
+    "replacement": ("out", "Replacement", "Scrap (replacement)", "RPL"),
+    # One size made into another (1 L and 500 ml into 20 L): the old size out
+    # on one line, the new size in on another, nothing taken from a recipe.
+    "conversion": ("both", "Conversion", "Inventory adjustment (conversion)", "CNV"),
     "correction": ("both", "Correction", "Inventory adjustment", "ADJ"),
 }
 REASON_SELECTION = [(key, value[1]) for key, value in REASONS.items()]
@@ -27,7 +32,8 @@ SEQUENCE_CODE = "odin.stock.line.%s"
 # A posted line is undone by the line that does the opposite, so the
 # history stays: what each reason reverses into.
 REVERSE = {"sale": "return", "return": "sale", "spoiled": "correction", "sample": "correction",
-           "used": "correction", "correction": "correction"}
+           "used": "correction", "replacement": "correction", "conversion": "conversion",
+           "correction": "correction"}
 
 # Written by posting and cancelling only: not by the form, an import or a
 # call from outside, which would turn a posted line back into a draft, or
@@ -737,6 +743,7 @@ class StockBookLine(models.Model):
     _post_spoiled = _post_scrap
     _post_sample = _post_scrap
     _post_used = _post_scrap
+    _post_replacement = _post_scrap
 
     def _post_correction(self):
         inventory = self.product_id.with_company(self.company_id).property_stock_inventory
@@ -751,6 +758,8 @@ class StockBookLine(models.Model):
         move.picked = True
         move._action_done()
         return move
+
+    _post_conversion = _post_correction
 
     def action_cancel(self):
         self.filtered(lambda l: l.state == "draft").with_context(odin_stock_book_posting=True).write(

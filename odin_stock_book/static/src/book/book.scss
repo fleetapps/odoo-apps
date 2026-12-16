@@ -59,6 +59,8 @@
     --sb-r-spoiled: #d92d20;
     --sb-r-sample: #c11574;
     --sb-r-used: #6b7380;
+    --sb-r-replacement: #0e9384;
+    --sb-r-conversion: #8a7300;
     --sb-r-correction: #475467;
 
     position: relative;
@@ -131,6 +133,8 @@
         --sb-r-spoiled: #f97066;
         --sb-r-sample: #f670c7;
         --sb-r-used: #a5adbb;
+        --sb-r-replacement: #2ed3b7;
+        --sb-r-conversion: #e6c229;
         --sb-r-correction: #8e99ab;
     }
 }
@@ -1467,6 +1471,8 @@ tr:hover > td > .o_sb_cell.o_sb_quiet,
 .o_sb_r_spoiled { background: var(--sb-r-spoiled); }
 .o_sb_r_sample { background: var(--sb-r-sample); }
 .o_sb_r_used { background: var(--sb-r-used); }
+.o_sb_r_replacement { background: var(--sb-r-replacement); }
+.o_sb_r_conversion { background: var(--sb-r-conversion); }
 .o_sb_r_correction { background: var(--sb-r-correction); }
 .o_sb_r_none { background: var(--sb-line); }
 

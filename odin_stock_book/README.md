@@ -18,6 +18,13 @@ sheet, Count and Out for recipes.
   order (date, item, added, removed, reason, customer). A blank date takes the
   row above's; the sheet's own words work for reasons (sold, damaged,
   purchase...). Rows whose item cannot be told apart are left out and listed.
+* **Replacement** writes off goods given to replace damaged or faulty ones
+  (posted as a scrap, `RPL/2026/0001`); no customer needed. **Conversion**
+  turns one item into another, 1 L and 500 ml bottles into a 20 L say: the old
+  item on one line in Removed, the new one on another in Added, each posted as
+  an inventory adjustment (`CNV/2026/0001`). Nothing is taken from a recipe, so
+  the bulk already in the bottles is not used twice. The toolbar shows them
+  under *Spoiled & used* and *Corrections & conversions*.
 * **More than one warehouse**: pick it at the top left; every view, the count
   and the export follow it.
 * **The entry row stays at the bottom of the sheet**, in sight however long the
@@ -276,6 +283,12 @@ checked for contrast (text 4.5:1, stripes and dots 3:1) in both.
 administrators are supervisors; a supervisor need not be one. Posting,
 cancelling and references are the book's own: a line cannot be marked posted,
 turned back into a draft or renumbered by hand, from the form or over the API.
+
+## Upgrading to 19.0.1.16.0
+
+Upgrade the module (Apps > Stock Book > Upgrade) for the *Replacement* and
+*Conversion* reasons: it adds their numbering (*Stock Book: Replacement*,
+*Stock Book: Conversion*), each starting at 1.
 
 ## Upgrading to 19.0.1.11.0
 

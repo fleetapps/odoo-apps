@@ -100,7 +100,7 @@
 
         <div class="o_sb_toolbar">
             <div class="o_sb_seg" role="group" aria-label="Reason">
-                <t t-foreach="[['', 'All'], ['make', 'Filling &amp; production'], ['sale', 'Sales &amp; returns'], ['in', 'Received'], ['out', 'Spoiled &amp; used'], ['correction', 'Corrections']]" t-as="opt" t-key="opt[0]">
+                <t t-foreach="[['', 'All'], ['make', 'Filling &amp; production'], ['sale', 'Sales &amp; returns'], ['in', 'Received'], ['out', 'Spoiled &amp; used'], ['correction', 'Corrections &amp; conversions']]" t-as="opt" t-key="opt[0]">
                     <button type="button" t-att-aria-pressed="state.reason === opt[0] ? 'true' : 'false'" t-on-click="() => this.setReason(opt[0])" t-esc="opt[1]"/>
                 </t>
             </div>

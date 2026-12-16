@@ -22,6 +22,8 @@ REASON_WORDS = {
     "spoiled": {"spoiled", "spoilt", "damaged", "damage", "expired", "broken", "scrap", "scrapped", "scr"},
     "sample": {"sample", "samples", "gift", "sample / gift", "sample/gift", "free", "smp"},
     "used": {"used", "used in-house", "used in house", "in-house", "in house", "internal use", "use"},
+    "replacement": {"replacement", "replacements", "replaced", "replace", "rpl"},
+    "conversion": {"conversion", "convertion", "converted", "convert", "repack", "repacked", "cnv"},
     "correction": {"correction", "adjustment", "adj", "stock take", "stocktake", "count"},
 }
 # Column headings of a pasted sheet, and the column each one fills.
@@ -169,7 +171,8 @@ class StockBook(models.AbstractModel):
             rows.append(self._row(line, line_status, onhand, comp_onhand, reversed_by.get(line.id)))
         if reason:
             groups = {"make": MAKES, "sale": {"sale", "return"}, "in": {"received"},
-                      "out": {"spoiled", "sample", "used"}, "correction": {"correction"}}
+                      "out": {"spoiled", "sample", "used", "replacement"},
+                      "correction": {"correction", "conversion"}}
             keep = groups.get(reason, {reason})
             rows = [r for r in rows if r["reason"] in keep]
         if status:

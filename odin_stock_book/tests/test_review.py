@@ -222,6 +222,14 @@ class TestStockBookReview(TestStockBook):
         self.assertEqual(lines[2].qty_in, 1000)
         no_heading = self.Book.book_paste("7\tFIN-PAK-002\t\t2\tSale\tA", 2026, 11)
         self.assertEqual(no_heading["created"], 1)
+        # The store's own words, its spelling included.
+        words = self.Book.book_paste("8\tFIN-PAK-002\t\t1\tREPLACEMENT\t\n"
+                                     "8\tFIN-PAK-002\t\t2\tCONVERTION\t\n"
+                                     "8\tFIN-BULK-001\t1\t\tConversion\t\n", 2026, 11)
+        self.assertEqual(words["created"], 3)
+        lines = self.Line.search([], order="id desc", limit=3).sorted("id")
+        self.assertEqual(lines.mapped("reason"), ["replacement", "conversion", "conversion"])
+        self.assertEqual(lines.mapped("qty_in"), [0, 0, 1])
 
     def test_reverse_and_copy(self):
         sale = self.Line.create({"product_id": self.fg.id, "reason": "sale", "qty_out": 5, "partner_name": "A"})
