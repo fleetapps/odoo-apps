@@ -4850,6 +4850,7 @@ Principal and spouse can join this limit up to age 70 (not available from age 71
         <field name="product_uom_qty">0</field>
         <field name="benefit_label">Inpatient</field>
         <field name="benefit_key">inpatient</field>
+        <field name="cover_limit">1000000.0</field>
     </record>
 
     <record id="sot_apa_jamii_plus_child_only_cover_line_850" model="sale.order.template.line">

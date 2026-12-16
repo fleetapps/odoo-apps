@@ -82,6 +82,14 @@ class TestQuoteExample(TransactionCase):
         # 41-54 band for the principal, the child band for the child.
         self.assertEqual(outpatient["options"][0]["amount"], 28981 + 20040)
 
+    def test_child_only_inpatient_limit(self):
+        """The child-only plan's heading names no limit, ``Inpatient –
+        child-only cover``: the limit is the cover's, or the quotation prints
+        a dash for Cover limit where the other child-only limits print theirs."""
+        heading = self.env.ref("odin_bizsure_quotes.sot_apa_jamii_plus_child_only_cover_line_849")
+        self.assertEqual(heading.benefit_key, "inpatient")
+        self.assertEqual(heading.cover_limit, 1000000)
+
     def test_exported_example(self):
         """Quotation #1323 as the client received it: Birdview Plan 4 for two
         adults of 42 and three children, outpatient 100,000, dental and

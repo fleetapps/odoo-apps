@@ -331,6 +331,24 @@ def rework_apa_notes(tmpl, tmpl_lines, lines, templates):
     return out
 
 
+def quoted_limit(tmpl_lines, section):
+    """The KES limit of the first cover quoted under ``section``.
+
+    For an inpatient heading that names no limit, such as APA's
+    ``Inpatient – child-only cover``: the plan's limit is the one of the cover
+    it quotes, as Cover Quotes sets it on the plans it makes. Without it the
+    quotation's Cover limit and the comparison's Inpatient limit print a dash.
+    """
+    for line in tmpl_lines[tmpl_lines.index(section) + 1:]:
+        if line["display_type"] == "line_section":
+            break
+        if line["product_id"] and float(line["product_uom_qty"] or 0):
+            found = KES.search(line["product_id"][1])
+            if found:
+                return float(found.group(1).replace(",", ""))
+    return 0.0
+
+
 # ----------------------------------------------------------------- templates
 
 def write_templates(templates, lines, prod_xmlids):
@@ -357,7 +375,8 @@ def write_templates(templates, lines, prod_xmlids):
         body += "    </record>\n\n"
 
         tmpl_lines = sorted(by_template.get(tmpl["id"], []), key=lambda l: (l["sequence"], l["id"]))
-        for line in rework_apa_notes(tmpl, tmpl_lines, lines, templates):
+        tmpl_lines = rework_apa_notes(tmpl, tmpl_lines, lines, templates)
+        for line in tmpl_lines:
             # Named after the rate card's own line id, not its position: a
             # position shifts when a line is inserted, and an upgrade would
             # then rewrite a note into a product line, which Odoo refuses.
@@ -376,6 +395,8 @@ def write_templates(templates, lines, prod_xmlids):
             body += field("product_uom_qty", line["product_uom_qty"])
             if line["display_type"] == "line_section":
                 label, key, limit, optional = benefit_of(line["name"])
+                if not limit and key == "inpatient":
+                    limit = quoted_limit(tmpl_lines, line)
                 body += field("benefit_label", label)
                 body += field("benefit_key", key)
                 if limit:
