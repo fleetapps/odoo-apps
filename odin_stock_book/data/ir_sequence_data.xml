@@ -76,6 +76,24 @@
         <field name="implementation">no_gap</field>
         <field name="company_id" eval="False"/>
     </record>
+    <record id="seq_stock_line_rpl" model="ir.sequence">
+        <field name="name">Stock Book: Replacement</field>
+        <field name="code">odin.stock.line.RPL</field>
+        <field name="prefix">RPL/%(range_year)s/</field>
+        <field name="padding">4</field>
+        <field name="use_date_range" eval="True"/>
+        <field name="implementation">no_gap</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_stock_line_cnv" model="ir.sequence">
+        <field name="name">Stock Book: Conversion</field>
+        <field name="code">odin.stock.line.CNV</field>
+        <field name="prefix">CNV/%(range_year)s/</field>
+        <field name="padding">4</field>
+        <field name="use_date_range" eval="True"/>
+        <field name="implementation">no_gap</field>
+        <field name="company_id" eval="False"/>
+    </record>
     <record id="seq_stock_line_adj" model="ir.sequence">
         <field name="name">Stock Book: Correction</field>
         <field name="code">odin.stock.line.ADJ</field>

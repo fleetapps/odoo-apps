@@ -169,6 +169,32 @@ class TestStockBook(TransactionCase):
         self.assertEqual(scr.scrap_id.state, "done")
         self.assertEqual(rec.ref.split("/")[0], "IN")
 
+    def test_replacement_and_conversion(self):
+        """A replacement writes the goods off, with no customer; a conversion
+        takes one item out and puts another in, with nothing from a recipe."""
+        rpl = self.Line.create({"product_id": self.fg.id, "reason": "replacement", "qty_in": 3})
+        self.assertEqual((rpl.qty_in, rpl.qty_out), (0, 3), "a replacement takes the quantity in Removed")
+        self.assertEqual(rpl._status()[0], "ready", "no customer needed")
+        out = self.Line.create({"product_id": self.bulk.id, "reason": "conversion", "qty_out": 12})
+        into = self.Line.create({"product_id": self.fg.id, "reason": "conversion", "qty_in": 24})
+        self.assertFalse(into.component_ids, "the item's recipe is not taken")
+        (rpl | out | into).action_post()
+        self.assertEqual((rpl.state, out.state, into.state), ("posted", "posted", "posted"))
+        self.assertEqual(rpl.scrap_id.state, "done")
+        self.assertEqual([line.ref.split("/")[0] for line in (rpl, out, into)], ["RPL", "CNV", "CNV"])
+        self.assertTrue(all((out | into).move_ids.mapped("is_inventory")))
+        self.assertEqual(self.onhand(self.fg), 121)
+        self.assertEqual(self.onhand(self.bulk), 488)
+        self.assertEqual((self.onhand(self.bottle), self.onhand(self.carton)), (1000, 50), "no components taken")
+        back = self.Line.browse(self.Book.book_reverse(into.id))
+        self.assertEqual((back.reason, back.qty_in, back.qty_out), ("conversion", 0, 24))
+        undo = self.Line.browse(self.Book.book_reverse(rpl.id))
+        self.assertEqual((undo.reason, undo.qty_in, undo.qty_out), ("correction", 3, 0))
+        conversions = self.Book.get_book(reason="correction")["rows"]
+        self.assertTrue({out.id, into.id} <= {r["id"] for r in conversions}, "under Corrections & conversions")
+        write_offs = self.Book.get_book(reason="out")["rows"]
+        self.assertIn(rpl.id, {r["id"] for r in write_offs}, "under Spoiled & used")
+
     def test_book_projection_and_sheet(self):
         self.Line.create({"product_id": self.fg.id, "reason": "sale", "qty_out": 30, "partner_name": "A"})
         second = self.Line.create({"product_id": self.fg.id, "reason": "sale", "qty_out": 80, "partner_name": "B"})
